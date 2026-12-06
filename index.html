@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PARACELSUS</title>
+
+  <!-- Classical Serif Typography: Cinzel & Cormorant Garamond -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Cormorant+Garamond:ital,wght@0,400;1,300&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Design Tokens */
+    :root {
+      --obsidian: #060607;
+      --parchment: #e6dfd3;
+      --gold: #c5a874;
+      --gold-bright: #ffe699;
+      --emerald-bright: #3ef2a3;
+      --emerald-mid: #16c78e;
+      --emerald-deep: #0b7a63;
+      --amber-core: #ffba42;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background-color: var(--obsidian);
+      color: var(--parchment);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Subtle radial candlelight + alchemical vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          circle at 50% 42%,
+          rgba(22, 199, 142, 0.065) 0%,
+          rgba(197, 168, 116, 0.045) 22%,
+          rgba(6, 6, 7, 0) 52%
+        ),
+        radial-gradient(
+          ellipse at center,
+          rgba(6, 6, 7, 0) 30%,
+          rgba(0, 0, 0, 0.86) 100%
+        );
+    }
+
+    /* Faint CSS-only film-grain texture */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image:
+        repeating-radial-gradient(
+          circle at 17% 32%,
+          rgba(230, 223, 211, 0.4) 0,
+          rgba(230, 223, 211, 0.4) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-radial-gradient(
+          circle at 83% 68%,
+          rgba(197, 168, 116, 0.35) 0,
+          rgba(197, 168, 116, 0.35) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      background-size: 9px 9px, 13px 13px;
+    }
+
+    /* Centered, minimalist vertical sanctuary */
+    main {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      opacity: 0;
+      animation: reveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    /* Ambient luminous halo behind the flask */
+    .flask-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.85rem;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .flask-stage::before {
+      content: "";
+      position: absolute;
+      width: 145%;
+      height: 105%;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 48% 42% at 50% 68%,
+          rgba(62, 242, 163, 0.2) 0%,
+          rgba(255, 186, 66, 0.11) 36%,
+          rgba(6, 6, 7, 0) 72%
+        );
+      filter: blur(18px);
+      animation: auraPulse 6.5s ease-in-out infinite;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .flask-stage:hover::before,
+    .flask-stage.excited::before {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.08);
+    }
+
+    /* High-detail ASCII Erlenmeyer flask centerpiece */
+    .flask {
+      position: relative;
+      z-index: 1;
+      font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: clamp(0.56rem, 1.85vw, 0.84rem);
+      line-height: 1.18;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      white-space: pre;
+      text-align: left;
+      animation: breathe 6.5s ease-in-out infinite;
+    }
+
+    /* Per-layer color & luminance tokens */
+    .g-rim {
+      color: #e9cfa0;
+      text-shadow: 0 0 8px rgba(233, 207, 160, 0.35);
+    }
+
+    .g-wall {
+      color: #cfc2ac;
+      text-shadow: 0 0 5px rgba(230, 223, 211, 0.16);
+    }
+
+    .g-glint {
+      color: #fffaf0;
+      text-shadow:
+        0 0 6px rgba(255, 250, 240, 0.75),
+        0 0 14px rgba(197, 168, 116, 0.35);
+    }
+
+    .g-tick {
+      color: #9e8458;
+      opacity: 0.85;
+    }
+
+    .l-meniscus {
+      color: var(--gold-bright);
+      text-shadow:
+        0 0 8px rgba(255, 230, 153, 0.85),
+        0 0 18px rgba(62, 242, 163, 0.5);
+    }
+
+    .l-upper {
+      color: var(--emerald-bright);
+      text-shadow:
+        0 0 8px rgba(62, 242, 163, 0.65),
+        0 0 16px rgba(22, 199, 142, 0.32);
+    }
+
+    .l-mid {
+      color: var(--emerald-mid);
+      text-shadow: 0 0 7px rgba(22, 199, 142, 0.45);
+    }
+
+    .l-deep {
+      color: var(--emerald-deep);
+      text-shadow: 0 0 6px rgba(11, 122, 99, 0.5);
+    }
+
+    .l-core {
+      color: var(--amber-core);
+      text-shadow:
+        0 0 10px rgba(255, 186, 66, 0.9),
+        0 0 22px rgba(255, 140, 40, 0.55);
+    }
+
+    .l-bubble {
+      color: #fffbe6;
+      text-shadow:
+        0 0 7px rgba(255, 246, 180, 0.95),
+        0 0 14px rgba(62, 242, 163, 0.65);
+    }
+
+    .v-hot {
+      color: #f3de9b;
+      text-shadow:
+        0 0 8px rgba(243, 222, 155, 0.65),
+        0 0 14px rgba(62, 242, 163, 0.3);
+    }
+
+    .v-mid {
+      color: #6ee6be;
+      text-shadow: 0 0 8px rgba(110, 230, 190, 0.45);
+    }
+
+    .v-fade {
+      color: rgba(197, 168, 116, 0.58);
+      text-shadow: 0 0 5px rgba(197, 168, 116, 0.25);
+    }
+
+    .mote {
+      color: #ffe28a;
+      text-shadow:
+        0 0 8px rgba(255, 226, 138, 0.85),
+        0 0 14px rgba(62, 242, 163, 0.4);
+    }
+
+    .caustic {
+      color: rgba(62, 242, 163, 0.42);
+      text-shadow:
+        0 0 10px rgba(62, 242, 163, 0.55),
+        0 0 18px rgba(255, 186, 66, 0.28);
+    }
+
+    /* Brand title */
+    h1 {
+      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      font-size: clamp(1.35rem, 3.8vw, 2.05rem);
+      letter-spacing: 0.54em;
+      text-indent: 0.54em;
+      color: var(--parchment);
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    /* Subtle antique gold divider hairline */
+    .divider {
+      width: 44px;
+      height: 1px;
+      margin: 1.35rem auto;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(197, 168, 116, 0.55),
+        transparent
+      );
+    }
+
+    /* Cryptic sacramental epigraph */
+    .epigraph {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(1rem, 2.4vw, 1.18rem);
+      letter-spacing: 0.08em;
+      color: var(--parchment);
+      opacity: 0.74;
+    }
+
+    /* Muted small-caps status line */
+    .status {
+      margin-top: 0.85rem;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 400;
+      font-variant: small-caps;
+      font-size: clamp(0.76rem, 1.8vw, 0.88rem);
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      color: var(--gold);
+      opacity: 0.54;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes breathe {
+      0%,
+      100% {
+        filter: brightness(0.94);
+      }
+      50% {
+        filter: brightness(1.1);
+      }
+    }
+
+    @keyframes auraPulse {
+      0%,
+      100% {
+        opacity: 0.68;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main,
+      .flask,
+      .flask-stage::before {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient atmospheric vignette and film grain -->
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main>
+    <!-- Vibrant, multi-layered ASCII Erlenmeyer Flask (exact 31-char width per row) -->
+    <div id="flask-stage" class="flask-stage" title="Hover or tap to accelerate reaction">
+      <pre id="ascii-flask" class="flask" aria-label="Animated luminous ASCII Erlenmeyer flask"></pre>
+    </div>
+
+    <h1>PARACELSUS</h1>
+    <div class="divider" aria-hidden="true"></div>
+    <p class="epigraph">In silentio, opus conficitur.</p>
+    <p class="status">THE WORK IS IN PREPARATION</p>
+  </main>
+
+  <script>
+    (function () {
+      try {
+        const flaskEl = document.getElementById("ascii-flask");
+        const stageEl = document.getElementById("flask-stage");
+        if (!flaskEl) return;
+
+        // Respect user preference for reduced motion
+        const prefersReducedMotion =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // Exact 31-column x 24-row Erlenmeyer geometry
+        const COLS = 31;
+        const BASE_ROWS = [
+          "                               ", // 0: high vapor
+          "                               ", // 1: upper vapor
+          "                               ", // 2: mid vapor
+          "                               ", // 3: lower vapor
+          "                               ", // 4: vapor mouth
+          "          .=========.          ", // 5: rim top
+          "          \\=========/          ", // 6: rim lip
+          "           \\       /           ", // 7: neck taper
+          "            | |   |            ", // 8: neck + glass glint
+          "            | |  -|            ", // 9: neck + graduation tick
+          "            | |   |            ", // 10: neck
+          "            | |  -|            ", // 11: neck + graduation tick
+          "           / /     \\           ", // 12: upper cone
+          "          / /       \\          ", // 13: upper cone
+          "         / /       --\\         ", // 14: mid cone + tick
+          "        / /           \\        ", // 15: above meniscus
+          "       /~~~~~~~~~~~~~~~\\       ", // 16: liquid meniscus (cols 8..22)
+          "      /                 \\      ", // 17: upper elixir (cols 7..23)
+          "     /                 --\\     ", // 18: mid elixir + tick (cols 6..24)
+          "    /                     \\    ", // 19: lower elixir (cols 5..25)
+          "   /                       \\   ", // 20: deep elixir + core (cols 4..26)
+          "  (                         )  ", // 21: rounded belly (cols 3..27)
+          "   \\_______________________/   ", // 22: base
+          "      `---...........---'      "  // 23: caustic light pool
+        ];
+
+        // Liquid horizontal bounds per row [minCol, maxCol]
+        const LIQUID_BOUNDS = {
+          16: [8, 22],
+          17: [7, 23],
+          18: [6, 24],
+          19: [5, 25],
+          20: [4, 26],
+          21: [3, 27]
+        };
+
+        // Specular glass highlight coordinates along left inner wall
+        const GLINT_CELLS = [
+          [8, 14], [9, 14], [10, 14], [11, 14],
+          [12, 13], [13, 12], [14, 11], [15, 10]
+        ];
+
+        // Etched measurement ticks on the right wall
+        const TICK_CELLS = [
+          [9, 17], [11, 17], [14, 19], [14, 20], [18, 23], [18, 24]
+        ];
+
+        // Rising effervescent bubbles inside the elixir
+        const bubbles = [
+          { row: 21, col: 9,  speed: 1, glyph: "." },
+          { row: 20, col: 15, speed: 1, glyph: "o" },
+          { row: 19, col: 20, speed: 2, glyph: "O" },
+          { row: 18, col: 12, speed: 1, glyph: "*" },
+          { row: 21, col: 18, speed: 2, glyph: "." },
+          { row: 17, col: 16, speed: 1, glyph: "o" }
+        ];
+
+        // Multi-layered curling vapor wisps above the mouth
+        const vapors = [
+          { row: 4, col: 15, phase: 0 },
+          { row: 3, col: 14, phase: 2 },
+          { row: 2, col: 16, phase: 4 },
+          { row: 1, col: 13, phase: 1 },
+          { row: 0, col: 17, phase: 3 }
+        ];
+
+        // Subtle floating alchemical motes outside the glassware
+        const motes = [
+          { row: 11, col: 5,  life: 0, maxLife: 9 },
+          { row: 14, col: 25, life: 4, maxLife: 11 },
+          { row: 7,  col: 23, life: 7, maxLife: 10 },
+          { row: 16, col: 3,  life: 2, maxLife: 12 }
+        ];
+
+        const VAPOR_GLYPHS = [
+          [".", "'", "`"],      // row 0: fading out
+          ["'", "~", "^"],      // row 1: high curl
+          ["~", "s", ")"],      // row 2: mid curl
+          ["(", "~", ":"],      // row 3: rising plume
+          ["*", ":", "~"]       // row 4: emerging from mouth
+        ];
+
+        let tick = 0;
+        let isExcited = false;
+
+        // Interactive hover & touch reactivity
+        if (stageEl) {
+          stageEl.addEventListener("mouseenter", () => {
+            isExcited = true;
+            stageEl.classList.add("excited");
+          });
+          stageEl.addEventListener("mouseleave", () => {
+            isExcited = false;
+            stageEl.classList.remove("excited");
+          });
+          stageEl.addEventListener("click", () => {
+            isExcited = !isExcited;
+            stageEl.classList.toggle("excited", isExcited);
+          });
+        }
+
+        /**
+         * Escapes HTML-reserved characters for safe innerHTML rendering.
+         */
+        function escapeHtml(ch) {
+          if (ch === "&") return "&amp;";
+          if (ch === "<") return "&lt;";
+          if (ch === ">") return "&gt;";
+          return ch;
+        }
+
+        /**
+         * Renders a single colorized frame of the 31x24 ASCII flask.
+         */
+        function renderFrame() {
+          const chars = BASE_ROWS.map((line) => line.split(""));
+          const cls = BASE_ROWS.map(() => new Array(COLS).fill("g-wall"));
+
+          // 1. Style static glassware layers (rim, caustic, ticks, glints)
+          for (let r = 5; r <= 6; r++) {
+            for (let c = 10; c <= 20; c++) cls[r][c] = "g-rim";
+          }
+          for (let c = 0; c < COLS; c++) {
+            cls[23][c] = "caustic";
+          }
+          for (const [r, c] of TICK_CELLS) {
+            cls[r][c] = "g-tick";
+          }
+
+          // Animated light glint traveling down the specular highlight
+          const glintPos = tick % (GLINT_CELLS.length + 6);
+          GLINT_CELLS.forEach(([r, c], idx) => {
+            const near = Math.abs(idx - glintPos) <= 1;
+            cls[r][c] = near ? "g-glint" : "g-wall";
+          });
+
+          // 2. Fill vibrant layered elixir texture (rows 17..21)
+          const liquidTextures = {
+            17: { pool: ["~", "-", ".", " ", " ", "`", " "], css: "l-upper" },
+            18: { pool: ["~", ":", ".", " ", "-", " ", " "], css: "l-mid" },
+            19: { pool: [":", ".", ";", " ", "~", " ", " "], css: "l-mid" },
+            20: { pool: [";", ":", ".", ",", " ", ":", " "], css: "l-deep" },
+            21: { pool: [":", ";", "=", ".", ":", " ", ","], css: "l-deep" }
+          };
+
+          for (let r = 17; r <= 21; r++) {
+            const [minC, maxC] = LIQUID_BOUNDS[r];
+            const tex = liquidTextures[r];
+            for (let c = minC; c <= maxC; c++) {
+              const wave = Math.abs(c * 3 + r * 5 + tick * (r % 2 === 0 ? 1 : -1));
+              const ch = tex.pool[wave % tex.pool.length];
+              chars[r][c] = ch;
+              cls[r][c] = tex.css;
+
+              // Left internal glass refraction highlight through liquid
+              if (c === minC + 1 && (r === 17 || r === 18 || r === 19)) {
+                chars[r][c] = "/";
+                cls[r][c] = "g-glint";
+              }
+            }
+          }
+
+          // 3. Glowing golden Philosopher's Core pulsing at bottom-center (rows 20..21)
+          const corePulse = tick % 6;
+          const coreCells = [
+            [20, 14, corePulse % 2 === 0 ? "*" : "+"],
+            [20, 15, corePulse < 3 ? "@" : "*"],
+            [20, 16, corePulse % 2 === 1 ? "*" : "+"],
+            [21, 13, ":"],
+            [21, 14, "="],
+            [21, 15, corePulse < 3 ? "#" : "*"],
+            [21, 16, "="],
+            [21, 17, ":"]
+          ];
+          for (const [r, c, ch] of coreCells) {
+            chars[r][c] = ch;
+            cls[r][c] = "l-core";
+          }
+
+          // Keep etched graduation ticks visible on top of the liquid at row 18
+          chars[18][23] = "-";
+          chars[18][24] = "-";
+          cls[18][23] = "g-tick";
+          cls[18][24] = "g-tick";
+
+          // 4. Undulating luminous meniscus (row 16, cols 8..22)
+          const meniscusWave = ["~", "~", "-", "^", "~", "-"];
+          for (let c = 8; c <= 22; c++) {
+            const idx = (c + tick) % meniscusWave.length;
+            chars[16][c] = meniscusWave[idx];
+            cls[16][c] = "l-meniscus";
+          }
+
+          // 5. Rising effervescent bubbles
+          for (const b of bubbles) {
+            const bounds = LIQUID_BOUNDS[b.row];
+            if (!bounds) continue;
+            const safeCol = Math.max(bounds[0] + 1, Math.min(bounds[1] - 1, b.col));
+            chars[b.row][safeCol] = b.row === 16 ? "o" : b.glyph;
+            cls[b.row][safeCol] = "l-bubble";
+          }
+
+          // 6. Curling multi-tone vapor wisps above the mouth (rows 0..4)
+          for (const v of vapors) {
+            if (v.row >= 0 && v.row <= 4 && v.col >= 9 && v.col <= 21) {
+              const pool = VAPOR_GLYPHS[v.row];
+              chars[v.row][v.col] = pool[(tick + v.phase) % pool.length];
+              cls[v.row][v.col] =
+                v.row >= 3 ? "v-hot" : v.row >= 1 ? "v-mid" : "v-fade";
+            }
+          }
+
+          // 7. Ambient alchemical motes outside the flask
+          for (const m of motes) {
+            if (m.life >= 2 && m.life <= m.maxLife - 2) {
+              if (chars[m.row][m.col] === " ") {
+                chars[m.row][m.col] = m.life % 3 === 0 ? "*" : ".";
+                cls[m.row][m.col] = "mote";
+              }
+            }
+          }
+
+          // 8. Shimmering caustic reflection under the base (row 23)
+          for (let c = 10; c <= 20; c++) {
+            chars[23][c] = (c + tick) % 3 === 0 ? "~" : ".";
+          }
+
+          // Batch adjacent characters with the same class into minimal <span> elements
+          const htmlLines = [];
+          for (let r = 0; r < chars.length; r++) {
+            let lineHtml = "";
+            let curCls = null;
+            let buf = "";
+
+            for (let c = 0; c < COLS; c++) {
+              const ch = chars[r][c];
+              const cellCls = ch === " " ? "" : cls[r][c];
+
+              if (cellCls !== curCls) {
+                if (buf) {
+                  lineHtml += curCls
+                    ? `<span class="${curCls}">${buf}</span>`
+                    : buf;
+                }
+                curCls = cellCls;
+                buf = escapeHtml(ch);
+              } else {
+                buf += escapeHtml(ch);
+              }
+            }
+            if (buf) {
+              lineHtml += curCls
+                ? `<span class="${curCls}">${buf}</span>`
+                : buf;
+            }
+            htmlLines.push(lineHtml);
+          }
+
+          flaskEl.innerHTML = htmlLines.join("\n");
+        }
+
+        /**
+         * Advances bubbles, vapor wisps, and ambient motes by one step.
+         */
+        function stepSimulation() {
+          tick++;
+
+          // Advance bubbles upward with natural growth and subtle sway
+          for (const b of bubbles) {
+            const stepRate = isExcited ? 1 : b.speed;
+            if (tick % stepRate === 0) {
+              b.row -= 1;
+              if (tick % 3 === 0) {
+                b.col += ((b.col + tick) % 3) - 1;
+              }
+              if (b.row === 19 || b.row === 18) b.glyph = "o";
+              if (b.row === 17) b.glyph = (tick + b.col) % 2 === 0 ? "O" : "*";
+
+              if (b.row < 16) {
+                b.row = 21;
+                b.col = 6 + ((tick * 5 + b.col) % 19);
+                b.glyph = ".";
+              }
+            }
+          }
+
+          // Advance curling vapor wisps
+          if (tick % 2 === 1 || isExcited) {
+            for (const v of vapors) {
+              v.row -= 1;
+              const sway = Math.round(Math.sin((tick + v.phase) * 0.85));
+              v.col = Math.max(10, Math.min(20, v.col + sway));
+
+              if (v.row < 0) {
+                v.row = 4;
+                v.col = 14 + ((tick + v.phase) % 3);
+              }
+            }
+          }
+
+          // Cycle ambient motes
+          if (tick % 2 === 0) {
+            for (const m of motes) {
+              m.life++;
+              if (m.life > m.maxLife) {
+                m.life = 0;
+                m.row = 6 + ((tick * 3 + m.col) % 13);
+                const leftSide = (tick + m.row) % 2 === 0;
+                m.col = leftSide
+                  ? 2 + ((tick + m.row) % 4)
+                  : 25 + ((tick + m.row) % 4);
+              }
+            }
+          }
+
+          renderFrame();
+        }
+
+        // Render initial frame immediately
+        renderFrame();
+
+        // Start animation loop unless reduced motion is preferred
+        if (!prefersReducedMotion) {
+          function scheduleNext() {
+            const delay = isExcited ? 145 : 240;
+            window.setTimeout(() => {
+              stepSimulation();
+              scheduleNext();
+            }, delay);
+          }
+          scheduleNext();
+        }
+      } catch (err) {
+        console.error("Failed to initialize PARACELSUS flask animation:", err);
+      }
+    })();
+  </script>
+</body>
+</html>
