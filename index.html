@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PARACELSUS</title>
 
-  <!-- Classical Serif Typography: Cinzel & Cormorant Garamond -->
+  <!-- Classical Serif Typography: Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Cormorant+Garamond:ital,wght@0,400;1,300&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&display=swap"
     rel="stylesheet"
   />
 
@@ -116,8 +116,6 @@
       margin-bottom: 1.85rem;
       padding: 0.5rem;
       border-radius: 1rem;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
     }
 
     .flask-stage::before {
@@ -127,24 +125,17 @@
       height: 105%;
       top: 12%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) scale(1.08);
       pointer-events: none;
       background:
         radial-gradient(
           ellipse 48% 42% at 50% 68%,
-          rgba(62, 242, 163, 0.2) 0%,
-          rgba(255, 186, 66, 0.11) 36%,
+          rgba(62, 242, 163, 0.22) 0%,
+          rgba(255, 186, 66, 0.13) 36%,
           rgba(6, 6, 7, 0) 72%
         );
       filter: blur(18px);
-      animation: auraPulse 6.5s ease-in-out infinite;
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    .flask-stage:hover::before,
-    .flask-stage.excited::before {
-      opacity: 1;
-      transform: translateX(-50%) scale(1.08);
+      animation: auraPulse 5.2s ease-in-out infinite;
     }
 
     /* High-detail ASCII Erlenmeyer flask centerpiece */
@@ -158,7 +149,7 @@
       color: var(--gold);
       white-space: pre;
       text-align: left;
-      animation: breathe 6.5s ease-in-out infinite;
+      animation: breathe 5.2s ease-in-out infinite;
     }
 
     /* Per-layer color & luminance tokens */
@@ -253,53 +244,16 @@
         0 0 18px rgba(255, 186, 66, 0.28);
     }
 
-    /* Brand title */
-    h1 {
-      font-family: "Cinzel", Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      font-size: clamp(1.35rem, 3.8vw, 2.05rem);
-      letter-spacing: 0.54em;
-      text-indent: 0.54em;
-      color: var(--parchment);
-      text-transform: uppercase;
-      line-height: 1.25;
-    }
-
-    /* Subtle antique gold divider hairline */
-    .divider {
-      width: 44px;
-      height: 1px;
-      margin: 1.35rem auto;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(197, 168, 116, 0.55),
-        transparent
-      );
-    }
-
-    /* Cryptic sacramental epigraph */
-    .epigraph {
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-style: italic;
-      font-weight: 300;
-      font-size: clamp(1rem, 2.4vw, 1.18rem);
-      letter-spacing: 0.08em;
-      color: var(--parchment);
-      opacity: 0.74;
-    }
-
     /* Muted small-caps status line */
     .status {
-      margin-top: 0.85rem;
       font-family: "Cormorant Garamond", Georgia, serif;
       font-weight: 400;
       font-variant: small-caps;
-      font-size: clamp(0.76rem, 1.8vw, 0.88rem);
+      font-size: clamp(0.82rem, 2vw, 0.96rem);
       letter-spacing: 0.28em;
       text-indent: 0.28em;
       color: var(--gold);
-      opacity: 0.54;
+      opacity: 0.64;
     }
 
     @keyframes reveal {
@@ -316,17 +270,17 @@
     @keyframes breathe {
       0%,
       100% {
-        filter: brightness(0.94);
+        filter: brightness(0.96);
       }
       50% {
-        filter: brightness(1.1);
+        filter: brightness(1.12);
       }
     }
 
     @keyframes auraPulse {
       0%,
       100% {
-        opacity: 0.68;
+        opacity: 0.78;
       }
       50% {
         opacity: 1;
@@ -351,13 +305,10 @@
 
   <main>
     <!-- Vibrant, multi-layered ASCII Erlenmeyer Flask (exact 31-char width per row) -->
-    <div id="flask-stage" class="flask-stage" title="Hover or tap to accelerate reaction">
+    <div class="flask-stage">
       <pre id="ascii-flask" class="flask" aria-label="Animated luminous ASCII Erlenmeyer flask"></pre>
     </div>
 
-    <h1>PARACELSUS</h1>
-    <div class="divider" aria-hidden="true"></div>
-    <p class="epigraph">In silentio, opus conficitur.</p>
     <p class="status">THE WORK IS IN PREPARATION</p>
   </main>
 
@@ -365,7 +316,6 @@
     (function () {
       try {
         const flaskEl = document.getElementById("ascii-flask");
-        const stageEl = document.getElementById("flask-stage");
         if (!flaskEl) return;
 
         // Respect user preference for reduced motion
@@ -425,12 +375,12 @@
 
         // Rising effervescent bubbles inside the elixir
         const bubbles = [
-          { row: 21, col: 9,  speed: 1, glyph: "." },
-          { row: 20, col: 15, speed: 1, glyph: "o" },
-          { row: 19, col: 20, speed: 2, glyph: "O" },
-          { row: 18, col: 12, speed: 1, glyph: "*" },
-          { row: 21, col: 18, speed: 2, glyph: "." },
-          { row: 17, col: 16, speed: 1, glyph: "o" }
+          { row: 21, col: 9,  glyph: "." },
+          { row: 20, col: 15, glyph: "o" },
+          { row: 19, col: 20, glyph: "O" },
+          { row: 18, col: 12, glyph: "*" },
+          { row: 21, col: 18, glyph: "." },
+          { row: 17, col: 16, glyph: "o" }
         ];
 
         // Multi-layered curling vapor wisps above the mouth
@@ -459,23 +409,6 @@
         ];
 
         let tick = 0;
-        let isExcited = false;
-
-        // Interactive hover & touch reactivity
-        if (stageEl) {
-          stageEl.addEventListener("mouseenter", () => {
-            isExcited = true;
-            stageEl.classList.add("excited");
-          });
-          stageEl.addEventListener("mouseleave", () => {
-            isExcited = false;
-            stageEl.classList.remove("excited");
-          });
-          stageEl.addEventListener("click", () => {
-            isExcited = !isExcited;
-            stageEl.classList.toggle("excited", isExcited);
-          });
-        }
 
         /**
          * Escapes HTML-reserved characters for safe innerHTML rendering.
@@ -638,41 +571,36 @@
         }
 
         /**
-         * Advances bubbles, vapor wisps, and ambient motes by one step.
+         * Advances bubbles, vapor wisps, and ambient motes by one step at the accelerated rate.
          */
         function stepSimulation() {
           tick++;
 
-          // Advance bubbles upward with natural growth and subtle sway
+          // Advance bubbles upward every tick with natural growth and subtle sway
           for (const b of bubbles) {
-            const stepRate = isExcited ? 1 : b.speed;
-            if (tick % stepRate === 0) {
-              b.row -= 1;
-              if (tick % 3 === 0) {
-                b.col += ((b.col + tick) % 3) - 1;
-              }
-              if (b.row === 19 || b.row === 18) b.glyph = "o";
-              if (b.row === 17) b.glyph = (tick + b.col) % 2 === 0 ? "O" : "*";
+            b.row -= 1;
+            if (tick % 3 === 0) {
+              b.col += ((b.col + tick) % 3) - 1;
+            }
+            if (b.row === 19 || b.row === 18) b.glyph = "o";
+            if (b.row === 17) b.glyph = (tick + b.col) % 2 === 0 ? "O" : "*";
 
-              if (b.row < 16) {
-                b.row = 21;
-                b.col = 6 + ((tick * 5 + b.col) % 19);
-                b.glyph = ".";
-              }
+            if (b.row < 16) {
+              b.row = 21;
+              b.col = 6 + ((tick * 5 + b.col) % 19);
+              b.glyph = ".";
             }
           }
 
-          // Advance curling vapor wisps
-          if (tick % 2 === 1 || isExcited) {
-            for (const v of vapors) {
-              v.row -= 1;
-              const sway = Math.round(Math.sin((tick + v.phase) * 0.85));
-              v.col = Math.max(10, Math.min(20, v.col + sway));
+          // Advance curling vapor wisps every tick
+          for (const v of vapors) {
+            v.row -= 1;
+            const sway = Math.round(Math.sin((tick + v.phase) * 0.85));
+            v.col = Math.max(10, Math.min(20, v.col + sway));
 
-              if (v.row < 0) {
-                v.row = 4;
-                v.col = 14 + ((tick + v.phase) % 3);
-              }
+            if (v.row < 0) {
+              v.row = 4;
+              v.col = 14 + ((tick + v.phase) % 3);
             }
           }
 
@@ -697,14 +625,13 @@
         // Render initial frame immediately
         renderFrame();
 
-        // Start animation loop unless reduced motion is preferred
+        // Start accelerated animation loop (145ms cadence) unless reduced motion is preferred
         if (!prefersReducedMotion) {
           function scheduleNext() {
-            const delay = isExcited ? 145 : 240;
             window.setTimeout(() => {
               stepSimulation();
               scheduleNext();
-            }, delay);
+            }, 145);
           }
           scheduleNext();
         }
